@@ -175,6 +175,15 @@ layaair build web -p /tmp/demo -o /tmp/out
 | `--build-out=<path>` | `-o` | 构建输出目录，省略则使用项目构建配置。 |
 | `--build-recompile` | `-r` | 跳过资源导出，仅重新编译脚本。 |
 | `--list-platforms` | `-l` | 输出可用构建平台列表后退出。 |
+| `--skip-editor-scripts` |   | 跳过项目 Editor bundle 的编译和加载。也可与 `--list-platforms` 一起使用。 |
+
+如果构建机缺少仅供项目编辑器脚本使用的依赖，可以加上 `--skip-editor-scripts`。CLI 会跳过项目自身的 `bundle.editor.js`，包括已有的缓存。Scene 侧的构建钩子和资产导入器、已安装的包插件以及内置扩展仍会加载。由项目 Editor bundle 注册的自定义构建目标在本次调用中不可用。
+
+```bash
+layaair build web --skip-editor-scripts
+```
+
+运行 `layaair help build` 可确认当前选中的 CLI 运行时是否支持此参数。
 
 ### 校验资源文件
 

@@ -175,6 +175,15 @@ Options:
 | `--build-out=<path>` | `-o` | Output directory. Omit to use project build config. |
 | `--build-recompile` | `-r` | Skip asset export and rebuild scripts only. |
 | `--list-platforms` | `-l` | List available build platforms and exit. |
+| `--skip-editor-scripts` |   | Skip compiling and loading the project's editor bundle. Also works with `--list-platforms`. |
+
+Use `--skip-editor-scripts` when the build machine lacks dependencies used only by the project's editor scripts. The CLI skips the project's `bundle.editor.js`, including any cached copy. Scene-side build hooks and asset importers, installed package plugins, and built-in extensions still load. Custom targets registered by the project's editor bundle are unavailable for that invocation.
+
+```bash
+layaair build web --skip-editor-scripts
+```
+
+Run `layaair help build` to check whether the selected CLI runtime supports this option.
 
 ### Validate Resource Files
 
