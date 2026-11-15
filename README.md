@@ -12,6 +12,8 @@ This repository provides cross-platform install scripts and the `layaair` comman
 - Create projects from built-in, cloud, or locally cached templates.
 - Build LayaAir projects for supported target platforms.
 - Validate LayaAir resource files.
+- Export project assets as `.layapkg` packages, with optional dependencies.
+- Export a package folder as an installable `.layapkg` package.
 - Start the built-in project preview server.
 - Run registered project or plugin script methods from the command line.
 - Select a CLI version explicitly or infer it from a project's `.laya` file.
@@ -85,6 +87,12 @@ layaair build --list-platforms -p .
 
 # Build for Web
 layaair build web -p .
+
+# Export a project folder as a reusable asset package
+layaair export-package assets/MyPackage -o MyPackage.layapkg
+
+# Export a folder containing package.json as an installable package
+layaair export-installable-package assets/MyPackage -o MyPackage.layapkg
 ```
 
 ## Version Management
@@ -185,6 +193,45 @@ layaair build web --skip-editor-scripts
 
 Run `layaair help build` to check whether the selected CLI runtime supports this option.
 
+### Export an Asset Package
+
+Export one or more assets to a `.layapkg` file. Relative asset and output paths start at the project root selected by `--project`. Relative asset paths must include the `assets/` prefix.
+
+```bash
+# Export one folder
+layaair export-package assets/MyPackage -o MyPackage.layapkg
+
+# Export multiple assets and their referenced dependencies
+layaair export-package assets/UI assets/Hero.lh -o game-assets.layapkg -p /tmp/demo --include-dependencies
+```
+
+When exactly one folder is selected, the CLI reads the `precompile` setting from the `package.json` directly inside that folder.
+
+Options:
+
+| Option | Description |
+| --- | --- |
+| `--output=<file>` / `-o <file>` | Output `.layapkg` file. Required. |
+| `--project=<path>` / `-p <path>` | Project root. Default: current directory. |
+| `--include-dependencies` | Include assets referenced by the selected assets. |
+| `--disable-plugins=<bool>` | Skip user and package plugins. Default: `true`. |
+
+### Export an Installable Package
+
+Export exactly one project folder as an installable `.layapkg` file. The folder must contain `package.json` directly inside it. Unlike a regular asset package, the selected folder's contents are written to the archive root so the package can be installed.
+
+```bash
+layaair export-installable-package assets/MyPackage -o MyPackage.layapkg
+```
+
+Options:
+
+| Option | Description |
+| --- | --- |
+| `--output=<file>` / `-o <file>` | Output `.layapkg` file. Required. |
+| `--project=<path>` / `-p <path>` | Project root. Default: current directory. |
+| `--disable-plugins=<bool>` | Skip user and package plugins. Default: `true`. |
+
 ### Validate Resource Files
 
 Validate files using positional arguments or `--validate-files`:
@@ -281,6 +328,8 @@ These options apply to all commands:
 | `layaair create [name]` | Create a LayaAir project. |
 | `layaair build [platform]` | Build a LayaAir project. |
 | `layaair validate [files...]` | Validate resource files. |
+| `layaair export-package <asset...> -o <file>` | Export one or more project assets as a `.layapkg` package. |
+| `layaair export-installable-package <folder> -o <file>` | Export one folder as an installable `.layapkg` package. |
 | `layaair run [-p <path>]` | Start the built-in project preview server. |
 | `layaair run -p <path> --script=Class.method` | Run a registered script method. |
 | `layaair help [command]` | Show help, optionally scoped to a command. |

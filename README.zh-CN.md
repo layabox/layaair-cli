@@ -12,6 +12,8 @@ LayaAir CLI 是面向 LayaAir 项目的命令行工具，用于创建项目、�
 - 从内置模板、云端模板或本地缓存模板创建项目。
 - 按目标平台构建 LayaAir 项目。
 - 校验 LayaAir 资源文件。
+- 将项目资源导出为 `.layapkg` 资源包，可选择包含依赖资源。
+- 将包文件夹导出为可安装的 `.layapkg` 包。
 - 启动内置项目预览服务器。
 - 从命令行调用项目或插件中注册的脚本方法。
 - 支持显式指定 CLI 版本，也支持根据项目 `.laya` 文件推断版本。
@@ -85,6 +87,12 @@ layaair build --list-platforms -p .
 
 # 构建 Web 平台
 layaair build web -p .
+
+# 将项目文件夹导出为可复用的资源包
+layaair export-package assets/MyPackage -o MyPackage.layapkg
+
+# 将包含 package.json 的文件夹导出为可安装包
+layaair export-installable-package assets/MyPackage -o MyPackage.layapkg
 ```
 
 ## 版本管理
@@ -185,6 +193,45 @@ layaair build web --skip-editor-scripts
 
 运行 `layaair help build` 可确认当前选中的 CLI 运行时是否支持此参数。
 
+### 导出资源包
+
+将一个或多个项目资源导出为 `.layapkg` 文件。相对资源路径和输出路径都以 `--project` 指定的项目根目录为起点。相对资源路径必须包含 `assets/` 前缀。
+
+```bash
+# 导出一个文件夹
+layaair export-package assets/MyPackage -o MyPackage.layapkg
+
+# 导出多个资源及其引用的依赖资源
+layaair export-package assets/UI assets/Hero.lh -o game-assets.layapkg -p /tmp/demo --include-dependencies
+```
+
+仅选择一个文件夹时，CLI 会读取该文件夹直属 `package.json` 中的 `precompile` 设置。
+
+常用参数：
+
+| 参数 | 说明 |
+| --- | --- |
+| `--output=<file>` / `-o <file>` | 输出的 `.layapkg` 文件，必填。 |
+| `--project=<path>` / `-p <path>` | 项目根目录，默认为当前目录。 |
+| `--include-dependencies` | 包含所选资源引用的项目资源。 |
+| `--disable-plugins=<bool>` | 跳过用户插件和包插件，默认值为 `true`。 |
+
+### 导出可安装包
+
+将一个项目文件夹导出为可安装的 `.layapkg` 文件。必须且只能选择一个文件夹，并且该文件夹内必须直接包含 `package.json`。与普通资源包不同，所选文件夹的内容会写入压缩包根目录，以便安装使用。
+
+```bash
+layaair export-installable-package assets/MyPackage -o MyPackage.layapkg
+```
+
+常用参数：
+
+| 参数 | 说明 |
+| --- | --- |
+| `--output=<file>` / `-o <file>` | 输出的 `.layapkg` 文件，必填。 |
+| `--project=<path>` / `-p <path>` | 项目根目录，默认为当前目录。 |
+| `--disable-plugins=<bool>` | 跳过用户插件和包插件，默认值为 `true`。 |
+
 ### 校验资源文件
 
 使用位置参数或 `--validate-files` 传入文件路径：
@@ -281,6 +328,8 @@ layaair run -p . --disable-plugins
 | `layaair create [name]` | 创建 LayaAir 项目。 |
 | `layaair build [platform]` | 构建 LayaAir 项目。 |
 | `layaair validate [files...]` | 校验资源文件。 |
+| `layaair export-package <asset...> -o <file>` | 将一个或多个项目资源导出为 `.layapkg` 资源包。 |
+| `layaair export-installable-package <folder> -o <file>` | 将一个文件夹导出为可安装的 `.layapkg` 包。 |
 | `layaair run [-p <path>]` | 启动项目内置预览服务器。 |
 | `layaair run -p <path> --script=Class.method` | 执行已注册脚本方法。 |
 | `layaair help [command]` | 查看帮助，可指定命令获取专项帮助。 |
